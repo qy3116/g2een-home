@@ -38,6 +38,14 @@ export const SUBDOMAINS: SubdomainItem[] = [
     note: '软萌像素本地账号手账',
   },
   {
+    host: 'drop.g2een.dpdns.org',
+    title: '液态玻璃云空投台',
+    status: 'live',
+    statusLabel: '在线',
+    url: 'https://drop.g2een.dpdns.org',
+    note: '手机 ↔ 电脑跨端秒传 · R2 + 实时同步',
+  },
+  {
     host: 'hi@g2een.dpdns.org',
     title: '专属域名邮箱',
     status: 'live',
