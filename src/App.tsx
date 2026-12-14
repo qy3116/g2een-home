@@ -512,7 +512,13 @@ export default function App() {
                   className="bg-emerald-500 text-white"
                   icon={<ArrowUpRight />}
                 >
-                  <a href="https://vault.g2een.dpdns.org" target="_blank" rel="noreferrer">
+                  <a
+                    href="https://vault.g2een.dpdns.org"
+                    target="_blank"
+                    rel="noreferrer"
+                    draggable={false}
+                    onDragStart={(e) => e.preventDefault()}
+                  >
                     PixelVault 官网
                   </a>
                 </GlassButton>
@@ -524,7 +530,13 @@ export default function App() {
                   icon={<FolderGit2 />}
                   iconPosition="start"
                 >
-                  <a href="https://github.com/qy3116" target="_blank" rel="noreferrer">
+                  <a
+                    href="https://github.com/qy3116"
+                    target="_blank"
+                    rel="noreferrer"
+                    draggable={false}
+                    onDragStart={(e) => e.preventDefault()}
+                  >
                     GitHub
                   </a>
                 </GlassButton>
@@ -624,46 +636,40 @@ export default function App() {
             </div>
           </div>
 
-          <div className="mb-3 flex min-h-8 flex-wrap items-center justify-center gap-2.5">
-            {searchQuery.trim() ? (
-              <>
-                <GlassButton
-                  size="sm"
-                  material="tinted"
-                  className="bg-sky-600 text-white"
-                  icon={<Search />}
-                  iconPosition="start"
-                  onClick={() =>
-                    window.open(
-                      `https://www.google.com/search?q=${encodeURIComponent(searchQuery.trim())}`,
-                      '_blank',
-                      'noopener,noreferrer',
-                    )
-                  }
-                >
-                  Google 搜「{searchQuery.trim()}」
-                </GlassButton>
-                <GlassButton
-                  size="sm"
-                  icon={<FolderGit2 />}
-                  iconPosition="start"
-                  onClick={() =>
-                    window.open(
-                      `https://github.com/search?q=${encodeURIComponent(searchQuery.trim())}`,
-                      '_blank',
-                      'noopener,noreferrer',
-                    )
-                  }
-                >
-                  GitHub 搜仓库
-                </GlassButton>
-              </>
-            ) : (
-              <p className="text-xs font-medium tracking-wide text-neutral-500 dark:text-neutral-400">
-                聚焦停顿 1 秒，右侧会自动长出液态分类水滴 · 也可以直接全网直搜
-              </p>
-            )}
-          </div>
+          {searchQuery.trim() && (
+            <div className="mb-3 flex flex-wrap items-center justify-center gap-2.5">
+              <GlassButton
+                size="sm"
+                material="tinted"
+                className="bg-sky-600 text-white"
+                icon={<Search />}
+                iconPosition="start"
+                onClick={() =>
+                  window.open(
+                    `https://www.google.com/search?q=${encodeURIComponent(searchQuery.trim())}`,
+                    '_blank',
+                    'noopener,noreferrer',
+                  )
+                }
+              >
+                Google 搜「{searchQuery.trim()}」
+              </GlassButton>
+              <GlassButton
+                size="sm"
+                icon={<FolderGit2 />}
+                iconPosition="start"
+                onClick={() =>
+                  window.open(
+                    `https://github.com/search?q=${encodeURIComponent(searchQuery.trim())}`,
+                    '_blank',
+                    'noopener,noreferrer',
+                  )
+                }
+              >
+                GitHub 搜仓库
+              </GlassButton>
+            </div>
+          )}
 
           <GlassSearch
             label="搜索作品、常用导航、域名与快捷指令"
@@ -743,12 +749,24 @@ export default function App() {
                       className="bg-neutral-950 text-white dark:bg-white dark:text-neutral-950"
                       icon={<ArrowUpRight />}
                     >
-                      <a href="https://vault.g2een.dpdns.org" target="_blank" rel="noreferrer">
+                      <a
+                        href="https://vault.g2een.dpdns.org"
+                        target="_blank"
+                        rel="noreferrer"
+                        draggable={false}
+                        onDragStart={(e) => e.preventDefault()}
+                      >
                         访问官网
                       </a>
                     </GlassButton>
                     <GlassButton asChild size="md" tint={0.3}>
-                      <a href="https://github.com/qy3116/pixel-vault" target="_blank" rel="noreferrer">
+                      <a
+                        href="https://github.com/qy3116/pixel-vault"
+                        target="_blank"
+                        rel="noreferrer"
+                        draggable={false}
+                        onDragStart={(e) => e.preventDefault()}
+                      >
                         源码
                       </a>
                     </GlassButton>
