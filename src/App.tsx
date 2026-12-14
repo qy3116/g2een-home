@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import {
   ArrowUpRight,
   Bookmark,
@@ -94,8 +94,19 @@ function getGreeting(hour: number) {
 }
 
 const CUSTOM_BOOKMARKS_KEY = 'g2een_custom_bookmarks_v1'
+const MOBILE_MQ = '(max-width: 639px)'
+const subscribeMobile = (cb: () => void) => {
+  const m = window.matchMedia(MOBILE_MQ)
+  m.addEventListener('change', cb)
+  return () => m.removeEventListener('change', cb)
+}
 
 export default function App() {
+  const isMobile = useSyncExternalStore(
+    subscribeMobile,
+    () => window.matchMedia(MOBILE_MQ).matches,
+    () => false,
+  )
   const [dark, setDark] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false
     const saved = localStorage.getItem('g2een_theme')
@@ -354,7 +365,7 @@ export default function App() {
   const pomoSec = String(timerSeconds % 60).padStart(2, '0')
 
   return (
-    <div className="min-h-dvh bg-[#f5f6fa] text-neutral-900 transition-colors duration-300 dark:bg-[#090b12] dark:text-neutral-100">
+    <div className="min-h-dvh overflow-x-clip bg-[#f5f6fa] text-neutral-900 transition-colors duration-300 dark:bg-[#090b12] dark:text-neutral-100">
       {/* Subtle page ambient wallpaper */}
       <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
         <div
@@ -377,53 +388,55 @@ export default function App() {
         />
       </div>
 
-      {/* Top Navigation Bar (strict 40px control row) */}
-      <header className="sticky top-0 z-30 border-b border-black/[0.06] bg-white/70 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#090b12]/70">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-          <a href="#top" className="flex items-center gap-2.5">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-emerald-500/12 ring-1 ring-emerald-500/20">
-              <PixelPetSprite pet={getPixelPet('sprout')} className="size-6" />
+      {/* Top Navigation Bar (strict 40px control row; tabs move below on mobile to prevent crowding) */}
+      <header className="sticky top-0 z-30 border-b border-black/[0.06] bg-white/75 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#090b12]/75">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3.5 sm:h-16 sm:gap-3 sm:px-6">
+          <a href="#top" className="flex min-w-0 shrink-0 items-center gap-2">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-emerald-500/12 ring-1 ring-emerald-500/20 sm:size-9">
+              <PixelPetSprite pet={getPixelPet('sprout')} className="size-5 sm:size-6" />
             </span>
-            <span className="flex items-baseline gap-1.5">
-              <span className="text-base font-semibold tracking-tight">g2een</span>
+            <span className="flex items-baseline gap-1.5 whitespace-nowrap">
+              <span className="text-sm font-semibold tracking-tight sm:text-base">g2een的小宇宙</span>
               <span className="font-mono-code hidden text-xs text-neutral-500 sm:inline dark:text-neutral-400">
-                .dpdns.org
+                g2een.dpdns.org
               </span>
             </span>
           </a>
 
-          <GlassTabs
-            aria-label="页面视图切换"
-            size="md"
-            value={view}
-            onValueChange={(v) => setView(v as 'all' | 'projects' | 'links')}
-            options={[
-              { value: 'all', label: '全景' },
-              { value: 'projects', label: '作品' },
-              { value: 'links', label: '导航' },
-            ]}
-          />
+          <div className="hidden md:block">
+            <GlassTabs
+              aria-label="页面视图切换"
+              size="md"
+              value={view}
+              onValueChange={(v) => setView(v as 'all' | 'projects' | 'links')}
+              options={[
+                { value: 'all', label: '全景' },
+                { value: 'projects', label: '作品' },
+                { value: 'links', label: '导航' },
+              ]}
+            />
+          </div>
 
-          <div className="flex shrink-0 items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2">
             <GlassButtonGroup
               aria-label="快捷工具"
-              size="md"
+              size={isMobile ? 'sm' : 'md'}
               className="bg-white text-neutral-900 dark:bg-neutral-800 dark:text-white"
             >
               <GlassButtonGroupItem
                 aria-label={dark ? '切换浅色模式' : '切换深色模式'}
-                reveal={dark ? '浅色' : '深色'}
+                reveal={isMobile ? undefined : dark ? '浅色' : '深色'}
                 onClick={() => setDark((d) => !d)}
               >
                 {dark ? <Sun /> : <Moon />}
               </GlassButtonGroupItem>
-              <GlassButtonGroupItem aria-label="复制专属邮箱" reveal="邮箱" onClick={copyEmail}>
+              <GlassButtonGroupItem aria-label="复制专属邮箱" reveal={isMobile ? undefined : '邮箱'} onClick={copyEmail}>
                 <Mail />
               </GlassButtonGroupItem>
               <GlassButtonGroupSeparator />
               <GlassButtonGroupItem
                 aria-label="打开 GitHub"
-                reveal="GitHub"
+                reveal={isMobile ? undefined : 'GitHub'}
                 onClick={() => window.open('https://github.com/qy3116', '_blank', 'noopener,noreferrer')}
               >
                 <FolderGit2 />
@@ -433,9 +446,24 @@ export default function App() {
         </div>
       </header>
 
-      <main id="top" className="mx-auto flex max-w-6xl flex-col gap-6 px-4 pt-6 pb-16 sm:px-6">
+      <main id="top" className="mx-auto flex max-w-6xl flex-col gap-5 px-3.5 pt-4 pb-16 sm:gap-6 sm:px-6 sm:pt-6">
+        {/* Mobile View Switcher */}
+        <div className="flex justify-center md:hidden">
+          <GlassTabs
+            aria-label="移动端视图切换"
+            size="sm"
+            value={view}
+            onValueChange={(v) => setView(v as 'all' | 'projects' | 'links')}
+            options={[
+              { value: 'all', label: '全景' },
+              { value: 'projects', label: '作品' },
+              { value: 'links', label: '导航' },
+            ]}
+          />
+        </div>
+
         {/* HERO BENTO STAGE — Vivid wallpaper behind real WebGL2 GlassCards & GlassButtons */}
-        <section className="relative isolate overflow-hidden rounded-[32px] bg-[#0e1634] p-6 text-white shadow-xl shadow-sky-950/10 sm:p-9 dark:ring-1 dark:ring-white/10">
+        <section className="relative isolate overflow-hidden rounded-[24px] bg-[#0e1634] p-5 text-white shadow-xl shadow-sky-950/10 sm:rounded-[32px] sm:p-9 dark:ring-1 dark:ring-white/10">
           {/* Crisp flat color discs & gradient wallpaper for WebGL2 clear glass to physically bend */}
           <div aria-hidden className="absolute inset-0 -z-20 overflow-hidden">
             <div
@@ -456,30 +484,30 @@ export default function App() {
           <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.85fr)]">
             {/* Hero Intro & Tactile Liquid Glass Controls */}
             <div className="flex flex-col items-start">
-              <div className="relative flex items-center gap-3">
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-medium tracking-wide text-white/90">
+              <div className="relative flex flex-wrap items-center gap-2.5">
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium tracking-wide text-white/90">
                   <span className="size-2 rounded-full bg-emerald-400" />
-                  g2een.dpdns.org · 个人赛博空间
+                  g2een.dpdns.org · g2een的小宇宙
                 </span>
                 <GlassBadge className="bg-emerald-500 text-white" dotColor="#d1fae5">
                   Live
                 </GlassBadge>
               </div>
 
-              <h1 className="mt-5 text-3xl leading-[1.12] font-semibold tracking-tight text-white sm:text-5xl">
+              <h1 className="mt-4 text-[28px] leading-[1.15] font-semibold tracking-tight text-white sm:mt-5 sm:text-5xl">
                 Hi，我是 <span className="bg-gradient-to-r from-sky-200 via-white to-emerald-200 bg-clip-text text-transparent">g2een</span>
                 <span className="ml-2 inline-block text-emerald-300">✦</span>
               </h1>
 
-              <p className="mt-4 max-w-xl text-sm leading-relaxed text-white/82 sm:text-base">
-                把<strong className="font-semibold text-white">光学液态玻璃</strong>、<strong className="font-semibold text-white">像素萌宠</strong>与<strong className="font-semibold text-white">纯本地小工具</strong>装进自己的赛博客厅。按住下方玻璃按钮还能轻轻拖拽感受弹性果冻折射～
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/82 sm:mt-4 sm:text-base">
+                把<strong className="font-semibold text-white">光学液态玻璃</strong>、<strong className="font-semibold text-white">像素萌宠</strong>与<strong className="font-semibold text-white">纯本地小工具</strong>装进自己的小宇宙。按住下方玻璃按钮还能轻轻拖拽感受弹性果冻折射～
               </p>
 
-              {/* Strict 48px CTA Row with >= 10px spacing */}
-              <div className="mt-7 flex flex-wrap items-center gap-3">
+              {/* CTA Row (md on mobile, lg on desktop; >= 10px spacing) */}
+              <div className="mt-6 flex flex-wrap items-center gap-2.5 sm:mt-7 sm:gap-3">
                 <GlassButton
                   asChild
-                  size="lg"
+                  size={isMobile ? 'md' : 'lg'}
                   material="tinted"
                   className="bg-emerald-500 text-white"
                   icon={<ArrowUpRight />}
@@ -491,7 +519,7 @@ export default function App() {
 
                 <GlassButton
                   asChild
-                  size="lg"
+                  size={isMobile ? 'md' : 'lg'}
                   tint={0.22}
                   icon={<FolderGit2 />}
                   iconPosition="start"
@@ -502,7 +530,7 @@ export default function App() {
                 </GlassButton>
 
                 <GlassActionButton
-                  size="lg"
+                  size={isMobile ? 'md' : 'lg'}
                   tint={0.32}
                   icon={<Sparkles />}
                   pendingLabel="发射星光"
@@ -579,22 +607,21 @@ export default function App() {
           </div>
         </section>
 
-        {/* MULTI-LAYER GLASS SEARCH BAR (z-20 so expanded dropdown always floats cleanly above cards below!) */}
-        <section className="relative z-20 isolate flex flex-col items-center justify-center rounded-[28px] border border-black/[0.06] bg-white/80 px-4 py-9 dark:border-white/[0.08] dark:bg-white/[0.03]">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(15,40px)]"
-          >
-            {Array.from({ length: GRID_COLS * GRID_ROWS }, (_, i) => (
-              <span
-                key={i}
-                className="relative size-10"
-                style={{ opacity: gridFade(i % GRID_COLS, Math.floor(i / GRID_COLS)) }}
-              >
-                <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/12" />
-                <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/12" />
-              </span>
-            ))}
+        {/* MULTI-LAYER GLASS SEARCH BAR (decorative grid clipped in its own wrapper so 600px grid never causes mobile overflow!) */}
+        <section className="relative z-20 isolate flex flex-col items-center justify-center rounded-[24px] border border-black/[0.06] bg-white/80 px-3.5 py-7 sm:rounded-[28px] sm:px-4 sm:py-9 dark:border-white/[0.08] dark:bg-white/[0.03]">
+          <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit]">
+            <div className="absolute top-1/2 left-1/2 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(15,40px)]">
+              {Array.from({ length: GRID_COLS * GRID_ROWS }, (_, i) => (
+                <span
+                  key={i}
+                  className="relative size-10"
+                  style={{ opacity: gridFade(i % GRID_COLS, Math.floor(i / GRID_COLS)) }}
+                >
+                  <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/12" />
+                  <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/12" />
+                </span>
+              ))}
+            </div>
           </div>
 
           <div className="mb-3 flex min-h-8 flex-wrap items-center justify-center gap-2.5">
@@ -804,19 +831,21 @@ export default function App() {
                   <h2 className="text-base font-semibold tracking-tight">快捷导航墙</h2>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <GlassTabs
-                    aria-label="书签分类"
-                    size="sm"
-                    value={bookmarkCat}
-                    onValueChange={(v) => setBookmarkCat(v as 'all' | 'dev' | 'cloud' | 'daily')}
-                    options={[
-                      { value: 'all', label: '全部' },
-                      { value: 'dev', label: 'AI · 开发' },
-                      { value: 'cloud', label: '云端' },
-                      { value: 'daily', label: '日常' },
-                    ]}
-                  />
+                <div className="flex max-w-full flex-wrap items-center gap-2">
+                  <div className="max-w-full overflow-x-auto [scrollbar-width:none]">
+                    <GlassTabs
+                      aria-label="书签分类"
+                      size="sm"
+                      value={bookmarkCat}
+                      onValueChange={(v) => setBookmarkCat(v as 'all' | 'dev' | 'cloud' | 'daily')}
+                      options={[
+                        { value: 'all', label: '全部' },
+                        { value: 'dev', label: 'AI·开发' },
+                        { value: 'cloud', label: '云端' },
+                        { value: 'daily', label: '日常' },
+                      ]}
+                    />
+                  </div>
                   <GlassButton
                     size="sm"
                     icon={<Plus />}
