@@ -446,9 +446,9 @@ export default function App() {
         </div>
       </header>
 
-      <main id="top" className="mx-auto flex max-w-6xl flex-col gap-5 px-3.5 pt-4 pb-16 sm:gap-6 sm:px-6 sm:pt-6">
+      <main id="top" className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-3.5 pt-4 pb-16 sm:gap-6 sm:px-6 sm:pt-6">
         {/* Mobile View Switcher */}
-        <div className="flex justify-center md:hidden">
+        <div className="flex w-full justify-center md:hidden">
           <GlassTabs
             aria-label="移动端视图切换"
             size="sm"
@@ -463,7 +463,7 @@ export default function App() {
         </div>
 
         {/* HERO BENTO STAGE — Vivid wallpaper behind real WebGL2 GlassCards & GlassButtons */}
-        <section className="relative isolate overflow-hidden rounded-[24px] bg-[#0e1634] p-5 text-white shadow-xl shadow-sky-950/10 sm:rounded-[32px] sm:p-9 dark:ring-1 dark:ring-white/10">
+        <section className="relative isolate w-full overflow-hidden rounded-[24px] bg-[#0e1634] p-4 text-white shadow-xl shadow-sky-950/10 sm:rounded-[32px] sm:p-9 dark:ring-1 dark:ring-white/10">
           {/* Crisp flat color discs & gradient wallpaper for WebGL2 clear glass to physically bend */}
           <div aria-hidden className="absolute inset-0 -z-20 overflow-hidden">
             <div
@@ -481,9 +481,9 @@ export default function App() {
           </div>
           <div aria-hidden className="absolute inset-0 -z-10 bg-[#090d1f]/42" />
 
-          <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.85fr)]">
+          <div className="grid grid-cols-1 items-center gap-6 sm:gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.85fr)]">
             {/* Hero Intro & Tactile Liquid Glass Controls */}
-            <div className="flex flex-col items-start">
+            <div className="flex min-w-0 flex-col items-start">
               <div className="relative flex flex-wrap items-center gap-2.5">
                 <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium tracking-wide text-white/90">
                   <span className="size-2 rounded-full bg-emerald-400" />
@@ -544,18 +544,18 @@ export default function App() {
             </div>
 
             {/* Right Interactive WebGL2 GlassCard Widgets over moving color ribbons */}
-            <div className="relative isolate flex flex-col gap-4 py-2">
+            <div className="relative isolate flex min-w-0 flex-col gap-4 py-1 sm:py-2">
               <div
                 aria-hidden
-                className="pointer-events-none absolute inset-x-[-24px] inset-y-2 -z-10 flex flex-col justify-center gap-3 overflow-hidden opacity-65"
+                className="pointer-events-none absolute inset-x-0 inset-y-2 -z-10 flex flex-col justify-center gap-3 overflow-hidden opacity-65"
               >
                 <ColorRibbon shift={0} seconds={38} />
                 <ColorRibbon shift={3} seconds={46} reverse />
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4">
                 {/* Live Clock GlassCard */}
-                <GlassCard live tint={0.55} className="flex min-h-44 flex-col justify-between p-5">
+                <GlassCard live tint={0.55} className="flex min-h-40 min-w-0 flex-col justify-between p-4 sm:min-h-44 sm:p-5">
                   <div className="flex items-center justify-between text-xs font-medium opacity-75">
                     <span>北京时间</span>
                     <span className="font-mono-code">UTC+8</span>
@@ -571,7 +571,7 @@ export default function App() {
                 </GlassCard>
 
                 {/* Interactive Living Pixel Pet GlassCard */}
-                <GlassCard live tint={0.55} className="flex min-h-44 flex-col justify-between p-5">
+                <GlassCard live tint={0.55} className="flex min-h-40 min-w-0 flex-col justify-between p-4 sm:min-h-44 sm:p-5">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold opacity-80">守护灵 · {activePet.label}</span>
                     <button
@@ -682,9 +682,9 @@ export default function App() {
 
         {/* BENTO GRID — PROJECTS & DOMAIN MATRIX */}
         {(view === 'all' || view === 'projects') && (
-          <section className="relative z-0 grid gap-5 lg:grid-cols-12">
+          <section className="relative z-0 grid w-full grid-cols-1 gap-5 lg:grid-cols-12">
             {/* Flagship Project: PixelVault V3.0 Showcase */}
-            <article className="relative isolate flex flex-col justify-between overflow-hidden rounded-[28px] border border-black/[0.06] bg-white p-6 shadow-sm sm:p-7 lg:col-span-7 dark:border-white/[0.08] dark:bg-white/[0.04]">
+            <article className="relative isolate flex min-w-0 flex-col justify-between overflow-hidden rounded-[24px] border border-black/[0.06] bg-white p-5 shadow-sm sm:rounded-[28px] sm:p-7 lg:col-span-7 dark:border-white/[0.08] dark:bg-white/[0.04]">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">
@@ -758,7 +758,7 @@ export default function App() {
             </article>
 
             {/* Subdomain Empire Bento Card */}
-            <aside className="flex flex-col justify-between rounded-[28px] border border-black/[0.06] bg-white p-6 shadow-sm lg:col-span-5 dark:border-white/[0.08] dark:bg-white/[0.04]">
+            <aside className="flex min-w-0 flex-col justify-between overflow-hidden rounded-[24px] border border-black/[0.06] bg-white p-5 shadow-sm sm:rounded-[28px] sm:p-6 lg:col-span-5 dark:border-white/[0.08] dark:bg-white/[0.04]">
               <div>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
@@ -822,9 +822,9 @@ export default function App() {
 
         {/* STARTPAGE BOOKMARKS + FOCUS POMODORO BENTO */}
         {(view === 'all' || view === 'links') && (
-          <section className="grid gap-5 lg:grid-cols-12">
+          <section className="grid w-full grid-cols-1 gap-5 lg:grid-cols-12">
             {/* Curated Startpage Grid */}
-            <div className="flex flex-col rounded-[28px] border border-black/[0.06] bg-white p-6 shadow-sm lg:col-span-8 dark:border-white/[0.08] dark:bg-white/[0.04]">
+            <div className="flex min-w-0 flex-col overflow-hidden rounded-[24px] border border-black/[0.06] bg-white p-5 shadow-sm sm:rounded-[28px] sm:p-6 lg:col-span-8 dark:border-white/[0.08] dark:bg-white/[0.04]">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <Bookmark className="size-4 text-emerald-500" />
@@ -927,7 +927,7 @@ export default function App() {
             </div>
 
             {/* Right Column: Interactive Pomodoro + Tech Stack */}
-            <div className="flex flex-col gap-5 lg:col-span-4">
+            <div className="flex min-w-0 flex-col gap-5 lg:col-span-4">
               {/* Focus Pomodoro over colorful wallpaper with real WebGL2 GlassCard */}
               <div
                 className="relative isolate overflow-hidden rounded-[28px] p-5"
